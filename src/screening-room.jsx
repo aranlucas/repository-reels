@@ -10,6 +10,7 @@ export default function ScreeningRoom() {
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const player = useRef(null);
+  const searchInput = useRef(null);
 
   useEffect(() => {
     fetch("/data/manifest.json")
@@ -66,6 +67,10 @@ export default function ScreeningRoom() {
       })
     : [];
 
+  const matchingClips = clips.filter((c) =>
+    c.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
   return (
     <div className="room">
       <header>
@@ -88,6 +93,7 @@ export default function ScreeningRoom() {
           <label className="search">
             <span className="sr-only">Find a repository</span>
             <input
+              ref={searchInput}
               placeholder="Find a repository"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -95,31 +101,41 @@ export default function ScreeningRoom() {
             <span aria-hidden="true">⌕</span>
           </label>
           <nav aria-label="Repository films">
-            {clips
-              .filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
-              .map((c) => (
-                <button
-                  type="button"
-                  key={c.name}
-                  className={clip?.name === c.name ? "selected" : ""}
-                  aria-current={clip?.name === c.name ? "true" : undefined}
-                  onClick={() => {
-                    setSelected(c.name);
-                    setError("");
-                    const url = new URL(location.href);
-                    url.searchParams.set("repo", c.name);
-                    history.replaceState(null, "", url);
-                  }}
-                >
-                  <span>{c.name}</span>
-                  <span
-                    aria-label={c.render_status === "passed" ? "render passed" : "not rendered"}
-                  >
-                    {c.render_status === "passed" ? "↗" : "·"}
-                  </span>
-                </button>
-              ))}
+            {matchingClips.map((c) => (
+              <button
+                type="button"
+                key={c.name}
+                className={clip?.name === c.name ? "selected" : ""}
+                aria-current={clip?.name === c.name ? "true" : undefined}
+                onClick={() => {
+                  setSelected(c.name);
+                  setError("");
+                  const url = new URL(location.href);
+                  url.searchParams.set("repo", c.name);
+                  history.replaceState(null, "", url);
+                }}
+              >
+                <span>{c.name}</span>
+                <span aria-label={c.render_status === "passed" ? "render passed" : "not rendered"}>
+                  {c.render_status === "passed" ? "↗" : "·"}
+                </span>
+              </button>
+            ))}
           </nav>
+          {manifest && query.trim() && matchingClips.length === 0 && (
+            <div className="empty-search">
+              <p role="status">No films match your search.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  searchInput.current?.focus();
+                }}
+              >
+                Clear search
+              </button>
+            </div>
+          )}
           <p>
             {count} / {manifest?.clips.length || 0} included films rendered
             {manifest?.inventory_audit && (
@@ -168,6 +184,7 @@ export default function ScreeningRoom() {
               </div>
               <div className="download-row">
                 <span>
+                  <strong className="film-name">{clip.name}</strong>
                   {clip.genre} / {clip.source_sha.slice(0, 7)} /{" "}
                   {clip.review_mode === "metadata-and-structure-only"
                     ? "contents withheld"
