@@ -1,5 +1,6 @@
 import { runSequential } from "./serial.mjs";
 import { print } from "./output.mjs";
+import { writeCollectionManifest } from "./manifest.mjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { compositionFormat } from "../src/film-format.js";
 import { embedSourceStill } from "../src/source-still.js";
@@ -134,8 +135,6 @@ await runSequential(capture.repos, async (source) => {
   manifest.clips.push(clip);
 });
 
-await writeFile("manifest.json", JSON.stringify(manifest, null, 2) + "\n");
-
-await writeFile("public/data/manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+await writeCollectionManifest(manifest);
 
 print(`Composed ${manifest.clips.length} private, source-pinned reels.`);

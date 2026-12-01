@@ -2,6 +2,7 @@ import { captureEngine, mediaLibrary } from "../src/media-toolchain.js";
 import { sceneSampleFrames } from "../src/film-format.js";
 import { runSequential } from "./serial.mjs";
 import { print, printError } from "./output.mjs";
+import { writeCollectionManifest } from "./manifest.mjs";
 import { createServer } from "node:http";
 import {
   createCaptureSession,
@@ -133,12 +134,6 @@ async function bounded(promise, label, ms = 30000) {
   } finally {
     clearTimeout(timer);
   }
-}
-
-async function saveManifest() {
-  const json = JSON.stringify(manifest, null, 2) + "\n";
-  await writeFile("manifest.json", json);
-  await writeFile("public/data/manifest.json", json);
 }
 
 process.on("SIGTERM", () => {
@@ -278,7 +273,7 @@ try {
         session = null;
       }
 
-      await saveManifest();
+      await writeCollectionManifest(manifest);
     }
   });
 } finally {
