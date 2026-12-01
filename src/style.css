@@ -122,6 +122,23 @@ h2 {
 .collection nav button.selected {
   background: #d8ed43;
 }
+.empty-search {
+  grid-column: 1 / -1;
+  padding-block: 8px;
+  font-size: 13px;
+}
+.empty-search p {
+  margin: 0;
+}
+.empty-search button {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .collection > p {
   font-size: 12px;
   line-height: 1.6;
@@ -180,6 +197,13 @@ h1 {
   color: #636a5d;
   margin-top: 12px;
   line-height: 1.5;
+}
+.film-name {
+  display: block;
+  margin-bottom: 3px;
+  color: #232720;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .download-row a {
   font-size: 12px;

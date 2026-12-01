@@ -95,6 +95,7 @@ export default function ScreeningRoom({ manifest = null, manifestError = "" }) {
               </div>
               <div className="download-row">
                 <span>
+                  <strong className="film-name">{clip.name}</strong>
                   {clip.genre} / {clip.source_sha.slice(0, 7)} /{" "}
                   {clip.review_mode === "metadata-and-structure-only"
                     ? "contents withheld"
@@ -171,6 +172,7 @@ function FilmDetails({ clip, capturedAt }) {
 
 function FilmCollection({ manifest, selected, onSelect }) {
   const [query, setQuery] = useState("");
+  const searchInput = useRef(null);
   const count = manifest?.clips.filter((c) => c.render_status === "passed").length || 0;
 
   const priority = [
@@ -190,12 +192,17 @@ function FilmCollection({ manifest, selected, onSelect }) {
       })
     : [];
 
+  const matchingClips = clips.filter((c) =>
+    c.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
   return (
     <aside className="collection">
       <h2>The collection</h2>
       <label className="search">
         <span className="sr-only">Find a repository</span>
         <input
+          ref={searchInput}
           placeholder="Find a repository"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -203,23 +210,35 @@ function FilmCollection({ manifest, selected, onSelect }) {
         <span aria-hidden="true">⌕</span>
       </label>
       <nav aria-label="Repository films">
-        {clips
-          .filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
-          .map((c) => (
-            <button
-              type="button"
-              key={c.name}
-              className={selected === c.name ? "selected" : ""}
-              aria-current={selected === c.name ? "true" : undefined}
-              onClick={() => onSelect(c.name)}
-            >
-              <span>{c.name}</span>
-              <span aria-label={c.render_status === "passed" ? "render passed" : "not rendered"}>
-                {c.render_status === "passed" ? "↗" : "·"}
-              </span>
-            </button>
-          ))}
+        {matchingClips.map((c) => (
+          <button
+            type="button"
+            key={c.name}
+            className={selected === c.name ? "selected" : ""}
+            aria-current={selected === c.name ? "true" : undefined}
+            onClick={() => onSelect(c.name)}
+          >
+            <span>{c.name}</span>
+            <span aria-label={c.render_status === "passed" ? "render passed" : "not rendered"}>
+              {c.render_status === "passed" ? "↗" : "·"}
+            </span>
+          </button>
+        ))}
       </nav>
+      {manifest && query.trim() && matchingClips.length === 0 && (
+        <div className="empty-search">
+          <p role="status">No films match your search.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              searchInput.current?.focus();
+            }}
+          >
+            Clear search
+          </button>
+        </div>
+      )}
       <p>
         {count} / {manifest?.clips.length || 0} included films rendered
         {manifest?.inventory_audit && (
