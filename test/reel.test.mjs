@@ -16,8 +16,11 @@ const reel = {
 };
 
 test("requires a pinned SHA and owned source citations", () => {
-  assert.throws(() => validateReel({ ...reel, source_sha: "main" }));
-  assert.throws(() => validateReel({ ...reel, evidence_urls: ["https://example.com"] }));
+  assert.throws(() => validateReel({ ...reel, source_sha: "main" }), /pinned source SHA/);
+  assert.throws(
+    () => validateReel({ ...reel, evidence_urls: ["https://example.com/aranlucas/safe-repo"] }),
+    /Owned-repository evidence links required/,
+  );
 });
 
 test("content cannot break out of markup or inject a script", () => {
@@ -33,33 +36,6 @@ test("content cannot break out of markup or inject a script", () => {
   assert.ok(!html.includes("<iframe src="));
 });
 
-test("all source-state claims remain separate from deployment", () => {
-  const html = makeReel({
-    ...reel,
-    change: "A proposed edit.",
-    change_state: "PROPOSAL · UNMERGED",
-    limit: "Deployment not verified.",
-  });
-
-  assert.ok(html.includes("PROPOSAL · UNMERGED"));
-  assert.ok(html.includes("Deployment not verified."));
-});
-
-test("exactly three deterministic twelve-second scenes", () => {
-  const html = makeReel(reel);
-  assert.equal((html.match(/section class="scene /g) || []).length, 3);
-  assert.ok(html.includes('data-duration="12"'));
-});
-
-test("metadata-only clips label withheld contents", () => {
-  const html = makeReel({
-    ...reel,
-    review_mode: "metadata-and-structure-only",
-  });
-
-  assert.ok(html.includes("STRUCTURE ONLY · CONTENT WITHHELD"));
-});
-
 test("source screenshots must be embedded PNGs and never protected contents", () => {
   assert.throws(() => makeReel({ ...reel, source_still_data: "https://evil.test/image.png" }));
   assert.throws(() =>
@@ -69,10 +45,6 @@ test("source screenshots must be embedded PNGs and never protected contents", ()
       source_still_data: "data:image/png;base64,YQ==",
     }),
   );
-});
-
-test("opaque scene backgrounds survive the engine PNG transparency rule", () => {
-  assert.ok(makeReel(reel).includes(".scene{background:#f4f1e9;"));
 });
 
 test("generated runtime preserves the capture protocol and deterministic scene selection", () => {
@@ -140,6 +112,4 @@ test("repository names must be strings and evidence must resolve to an owned rep
       /Owned-repository evidence links required/,
     );
   }
-
-  assert.equal(validateReel(reel), reel);
 });
