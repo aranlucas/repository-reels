@@ -8,4 +8,23 @@ if (!customElements.get("hyperframes-player")) {
   customElements.define("hyperframes-player", HyperframesPlayer);
 }
 
-createRoot(document.querySelector("#root")).render(<ScreeningRoom />);
+const root = createRoot(document.querySelector("#root"));
+
+root.render(<ScreeningRoom />);
+
+async function loadManifest() {
+  try {
+    const response = await fetch("/data/manifest.json");
+
+    if (!response.ok) {
+      throw new Error("The coverage manifest is unavailable.");
+    }
+
+    const manifest = await response.json();
+    root.render(<ScreeningRoom manifest={manifest} />);
+  } catch (error) {
+    root.render(<ScreeningRoom manifestError={error.message} />);
+  }
+}
+
+void loadManifest();
