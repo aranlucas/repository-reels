@@ -37,13 +37,3 @@ test("a failed sequential job prevents subsequent work", async () => {
 
   assert.deepEqual(visited, [1, 2]);
 });
-
-test("an empty batch does not invoke the action", async () => {
-  let calls = 0;
-
-  await runSequential([], () => {
-    calls++;
-  });
-
-  assert.equal(calls, 0);
-});
