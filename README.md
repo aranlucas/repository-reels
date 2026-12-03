@@ -64,6 +64,8 @@ pnpm ci:check
 media verification, a production build, and the Chromium journeys. JUnit and
 browser evidence are written to `.e2e/`.
 
+The pre-push hook runs these checks on the commits being pushed to branches.
+
 `pnpm check` runs lint, formatting, tests and the browser build. `pnpm verify`
 checks composition/video hashes, container metadata, packet timing, seekable
 keyframes and scene PNGs, and requires hash-matched full-decode evidence.
