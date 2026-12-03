@@ -1,0 +1,23 @@
+# A native CI command uses the active checkout. Git has no pre-push option to check each outgoing commit in isolation.
+set -eu
+
+repository=$(git rev-parse --show-toplevel)
+while read -r local_ref local_sha remote_ref _remote_sha; do
+  case "$local_ref:$remote_ref" in
+    '(delete):'*) continue ;;
+    *:refs/heads/*) ;;
+    *) continue ;;
+  esac
+
+  (
+    checkout=$(mktemp -d)
+    trap 'git -C "$repository" worktree remove --force "$checkout"' EXIT
+    git worktree add --quiet --detach "$checkout" "$local_sha"
+    for variable in $(git rev-parse --local-env-vars); do
+      unset "$variable"
+    done
+    cd "$checkout"
+    PUPPETEER_SKIP_DOWNLOAD=true HUSKY=0 pnpm install --frozen-lockfile
+    pnpm ci:check
+  ) </dev/null
+done
