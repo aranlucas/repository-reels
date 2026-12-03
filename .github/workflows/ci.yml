@@ -33,6 +33,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
           require-lockfile: true
 
       - name: Lint, format, prove regression, test, verify media, and build
