@@ -50,6 +50,20 @@ visibility; see [third-party notices](public/THIRD_PARTY_NOTICES.md).
 
 ## Validate and refresh
 
+Run the full CI checks from a checkout with Git history, Node from `.node-version`,
+pnpm from `package.json`, and GNU Make. On a fresh Linux machine, include
+`--with-deps` on the browser install to provision Chromium's system libraries.
+
+```sh
+PUPPETEER_SKIP_DOWNLOAD=true pnpm install --frozen-lockfile
+pnpm browser:install
+pnpm ci:check
+```
+
+`pnpm ci:check` runs the historical suffix-range regression proof, the full unit suite,
+media verification, a production build, and the Chromium journeys. JUnit and
+browser evidence are written to `.e2e/`.
+
 `pnpm check` runs lint, formatting, tests and the browser build. `pnpm verify`
 checks composition/video hashes, container metadata, packet timing, seekable
 keyframes and scene PNGs, and requires hash-matched full-decode evidence.

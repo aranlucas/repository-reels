@@ -18,7 +18,8 @@ beforeAll(async () => {
   await writeFile(join(temporary, "dist", "film.webm"), "0123456789");
   await writeFile(join(temporary, "dist", "index.html"), "Screening room");
   await writeFile(join(temporary, "dist", "empty.webm"), "");
-  child = spawn(process.execPath, [resolve("scripts/serve.mjs")], {
+  const server = resolve(process.env.REELS_TEST_SERVER ?? "scripts/serve.mjs");
+  child = spawn(process.execPath, [server], {
     cwd: temporary,
     stdio: ["ignore", "pipe", "pipe"],
   });
