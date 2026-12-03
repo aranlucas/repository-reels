@@ -10,6 +10,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4313 --strictPort",
     "test": "vitest run",
     "check": "pnpm lint && pnpm format:check && pnpm test && pnpm build",
+    "ci:check": "make -j2 -k ci",
     "render": "node scripts/render.mjs",
     "compose": "node scripts/compose.mjs",
     "verify": "node scripts/verify.mjs",
