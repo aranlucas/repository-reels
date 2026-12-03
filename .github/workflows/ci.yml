@@ -72,7 +72,7 @@ jobs:
         run: pnpm build
 
       - name: Install browser for deterministic e2e
-        run: pnpm exec e2e-web install chromium --with-deps
+        run: pnpm browser:install --with-deps
 
       - name: Collection journeys (no model or credentials)
         run: pnpm exec e2e run --reporter list,junit
