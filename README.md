@@ -37,6 +37,13 @@ review modes, media hashes and pending/excluded repositories. It is not a live
 portfolio inventory. Prototype films may pin an inspected implementation PR head
 rather than a bootstrap default branch; later merges do not replace that source.
 
+To compare a film with a later local review, set the clip's optional
+`reviewed_source_sha` in both manifest copies to the reviewed 40-character
+lowercase commit SHA. Leave `source_sha` and the evidence links pinned to the
+recording. A different SHA marks the film out of date without disabling playback.
+Omit the field for an unreviewed source or use `null` if unavailable. The room
+does no live lookup. Recomposition replaces the clips and clears this comparison.
+
 Sensitive projects use purpose and metadata/structure only. Keep resumes, vault
 contents, corpus documents, medical details, financial values, holdings,
 credentials, private photos and location records out of films and source stills.

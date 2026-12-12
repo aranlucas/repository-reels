@@ -1,5 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 
+function sourceStatus({ source_sha, reviewed_source_sha }) {
+  if (reviewed_source_sha === undefined) {
+    return "Source not reviewed";
+  }
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- reject non-string manifest values before regex coercion
+  if (typeof reviewed_source_sha !== "string" || !/^[a-f0-9]{40}$/.test(reviewed_source_sha)) {
+    return "Source unavailable";
+  }
+
+  return reviewed_source_sha === source_sha ? "Matches reviewed source" : "Out of date";
+}
+
 export default function ScreeningRoom({ manifest = null, manifestError = "" }) {
   const [selected, setSelected] = useState(
     () => new URLSearchParams(location.search).get("repo") || "react-hook-form-mantine",
@@ -96,6 +109,7 @@ export default function ScreeningRoom({ manifest = null, manifestError = "" }) {
               <div className="download-row">
                 <span>
                   <strong className="film-name">{clip.name}</strong>
+                  {clip.render_status === "passed" && <strong>{sourceStatus(clip)} / </strong>}
                   {clip.genre} / {clip.source_sha.slice(0, 7)} /{" "}
                   {clip.review_mode === "metadata-and-structure-only"
                     ? "contents withheld"
@@ -133,6 +147,10 @@ function FilmDetails({ clip, capturedAt }) {
           {clip.review_mode === "metadata-and-structure-only"
             ? "Pinned metadata + structure."
             : "Pinned README + source structure."}
+        </p>
+        <p className="revision">
+          {clip.render_status === "passed" ? "Recorded revision" : "Pinned revision"}:{" "}
+          <code>{clip.source_sha}</code>
         </p>
         <details>
           <summary>Inspect sources</summary>
