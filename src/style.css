@@ -227,6 +227,9 @@ h1 {
   border-left: 1px solid #a7ad9e;
   padding-left: 24px;
 }
+.revision {
+  overflow-wrap: anywhere;
+}
 .details h2 {
   font-size: 36px;
   margin: 0 0 10px;
